@@ -5,7 +5,7 @@
 
   "modules-left": ["hyprland/workspaces", "hyprland/window", "hyprland/submap"],
   "modules-center": ["custom/shortcuts", "clock", "custom/firefox", "custom/steam", "custom/plex", "custom/signal", "custom/code", "custom/gnome-text-editor", "custom/warp-terminal", "custom/audacity", "custom/obs-studio"],
-  "modules-right": ["pulseaudio", "network", "custom/power", "tray"],
+  "modules-right": ["pulseaudio", "pulseaudio#microphone", "network", "custom/power", "tray"],
 
   // Workspaces from Hyprland
   "hyprland/workspaces": {
@@ -133,6 +133,16 @@
     "scroll-step": 1,
     "on-click": "pwvucontrol",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+
+  // Microphone (source) state: green = on, red = muted; left-click toggles mute.
+  // Both format-source and format-source-muted must be set for the unmuted format to apply.
+  "pulseaudio#microphone": {
+    "format": "{format_source}",
+    "format-source": "",
+    "format-source-muted": "",
+    "tooltip": false,
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
   },
 
   // System tray

@@ -109,6 +109,15 @@ window#waybar {
   color: #a3be8c;
 }
 
+/* Microphone (source) state: green = on, red = muted */
+#pulseaudio.microphone {
+  color: #a3be8c;
+}
+
+#pulseaudio.microphone.source-muted {
+  color: #f7768e;
+}
+
 #network {
   color: #88c0d0;
 }
