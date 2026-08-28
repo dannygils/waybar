@@ -62,7 +62,7 @@
   "custom/plex": {
     "format": "󰚺",
     "tooltip": false,
-    "on-click": "plex-desktop",
+    "on-click": "plezy",
     "interval": 0
   },
 
