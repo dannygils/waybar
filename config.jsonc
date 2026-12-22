@@ -1,11 +1,32 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 32,
+  // Islands float: side margins match gaps_out in hyprland.conf.
+  "height": 46,
+  "margin-top": 6,
+  "margin-left": 20,
+  "margin-right": 20,
+  "spacing": 0,
 
-  "modules-left": ["hyprland/workspaces", "hyprland/window", "hyprland/submap"],
-  "modules-center": ["custom/shortcuts", "clock", "custom/firefox", "custom/steam", "custom/plex", "custom/signal", "custom/code", "custom/gnome-text-editor", "custom/warp-terminal", "custom/audacity", "custom/obs-studio"],
-  "modules-right": ["pulseaudio", "pulseaudio#microphone", "network", "custom/power", "tray"],
+  "modules-left": ["hyprland/workspaces", "group/dock", "hyprland/window", "hyprland/submap"],
+  "modules-center": ["custom/weekday", "clock"],
+  "modules-right": ["network", "pulseaudio", "pulseaudio#microphone", "tray", "custom/power"],
+
+  // Launcher island. New launchers go here, plus a :hover colour in style.css.
+  "group/dock": {
+    "orientation": "horizontal",
+    "modules": [
+      "custom/firefox",
+      "custom/steam",
+      "custom/plex",
+      "custom/signal",
+      "custom/code",
+      "custom/gnome-text-editor",
+      "custom/warp-terminal",
+      "custom/audacity",
+      "custom/obs-studio"
+    ]
+  },
 
   // Workspaces from Hyprland
   "hyprland/workspaces": {
@@ -27,19 +48,39 @@
     "tooltip": false
   },
 
-  // Center clock (e.g. 2026-01-28 - Wednesday - 21:56)
-  "clock": {
-    "format": "{:%Y-%m-%d - %A - %H:%M}",
+  // Day name, coloured per day. The clock module cannot do that, so this sits
+  // directly before it. Classes are .day0 (Sunday) to .day6; colours in style.css.
+  "custom/weekday": {
+    "exec": "date +'{\"text\":\"%A\",\"class\":\"day%w\"}'",
+    "return-type": "json",
+    "interval": 20,
     "tooltip": false
   },
 
-  // Network status with live bandwidth in label
+  // Center clock (e.g. 28 January 2026  21:56). Hover for the ISO date and a calendar.
+  "clock": {
+    "format": "<span alpha='65%'>{0:%d %B %Y}</span>   <b>{0:%H:%M}</b>",
+    "tooltip-format": "<b>{0:%A}</b>  {0:%Y-%m-%d}\n\n<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": {
+        "months": "<span color='#dcd9ec'><b>{}</b></span>",
+        "weekdays": "<span color='#8f8bab'>{}</span>",
+        "today": "<span color='#b9a5ec'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+
+  // Live bandwidth in the label; connection details in the tooltip
   "network": {
     "interval": 1,
     "format": "{ifname}",
-    "format-ethernet": "  {ifname}  {bandwidthDownBytes}  {bandwidthUpBytes}",
-    "format-wifi": "  {essid}  {bandwidthDownBytes}  {bandwidthUpBytes}",
+    "format-ethernet": "   {bandwidthDownBytes}   {bandwidthUpBytes}",
+    "format-wifi": "   {bandwidthDownBytes}   {bandwidthUpBytes}",
     "format-disconnected": "  offline",
+    "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
+    "tooltip-format-wifi": "{essid}  {signalStrength}%\n{ifname}  {ipaddr}",
+    "tooltip-format-disconnected": "Offline",
     "max-length": 60,
     "on-click-right": "nmcli networking | grep -q enabled && nmcli networking off || nmcli networking on"
   },
@@ -47,79 +88,71 @@
   // App launchers https://www.nerdfonts.com/cheat-sheet 
   "custom/firefox": {
     "format": "",
-    "tooltip": "Firefox",
+    "tooltip-format": "Firefox",
     "on-click": "firefox",
     "interval": 0
   },
 
   "custom/steam": {
     "format": "",
-    "tooltip": "Steam",
+    "tooltip-format": "Steam",
     "on-click": "steam",
     "interval": 0
   },
 
   "custom/plex": {
     "format": "󰚺",
-    "tooltip": false,
+    "tooltip-format": "Plex",
     "on-click": "plezy",
     "interval": 0
   },
 
   "custom/signal": {
     "format": "",
-    "tooltip": "Signal",
+    "tooltip-format": "Signal",
     "on-click": "signal-desktop --password-store=\"gnome-libsecret\"",
     "interval": 0
   },
 
   "custom/code": {
     "format": "",
-    "tooltip": "VSCode",
+    "tooltip-format": "VSCode",
     "on-click": "code",
     "interval": 0
   },
 
   "custom/gnome-text-editor": {
     "format": "",
-    "tooltip": "Text Editor",
+    "tooltip-format": "Text Editor",
     "on-click": "gnome-text-editor",
     "interval": 0
   },
 
   "custom/warp-terminal": {
     "format": "",
-    "tooltip": "Warp Terminal",
+    "tooltip-format": "Warp Terminal",
     "on-click": "warp-terminal",
     "interval": 0
   },
 
   "custom/audacity": {
     "format": "",
-    "tooltip": "Audacity",
+    "tooltip-format": "Audacity",
     "on-click": "audacity",
     "interval": 0
   },
 
   "custom/obs-studio": {
     "format": "󰄄",
-    "tooltip": "OBS Studio",
+    "tooltip-format": "OBS Studio",
     "on-click": "obs",
-    "interval": 0
-  },
-
-  // Hyprland shortcuts helper
-  "custom/shortcuts": {
-    "format": "",
-    "tooltip": true,
-    "tooltip-format": "Cheat Sheet:\nSuper+E  Nautilus\nSuper+F  Toggle fullscreen\nSuper+J  Toggle split\nSuper+K  Close window\nSuper+L  Lock (hyprlock)\nSuper+P  Pseudo-tile\nSuper+R  App menu (wofi)\nSuper+S  Toggle scratchpad\nSuper+T  Terminal\nSuper+Space  Launcher (hyprlauncher)\nSuper+Arrows  Move focus\nSuper+1-0  Switch workspace\nSuper+Shift+1-0  Move window to workspace\nSuper+Shift+S  Screenshot (region, hyprshot)",
     "interval": 0
   },
 
   // Power button: left-click lock, right-click shutdown
   "custom/power": {
     "format": "",
-    "tooltip": "Left: Lock  Right: Shutdown",
+    "tooltip-format": "Left: Lock  Right: Shutdown",
     "on-click": "hyprlock",
     "on-click-right": "systemctl poweroff",
     "interval": 0

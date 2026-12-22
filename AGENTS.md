@@ -13,16 +13,26 @@ This is a [Waybar](https://github.com/Alexays/Waybar) configuration for a Hyprla
 
 ## Applying Changes
 
-Waybar reads config on startup from `~/.config/waybar/`. To reload after editing:
+**Close apps started from the dock first.** Waybar terminates the process group of anything launched by an `on-click` when it reloads. On 2026-12-22 a SIGUSR2 reload closed Firefox, Steam and a running game. Assume a restart does the same.
+
+List apps the running bar would take down (no output means it is safe):
 
 ```sh
-killall waybar && waybar &
+pgrep -a -P "$(pgrep -o waybar)"
 ```
 
-Or send SIGUSR2 to reload config without restarting:
+Then reload config and style:
 
 ```sh
 pkill -SIGUSR2 waybar
+```
+
+Do not use `pkill -x waybar`: on NixOS the process is named `.waybar-wrapped`, so an exact match finds nothing.
+
+To check a change without touching the running bar, start a temporary second one. It appears below the first and prints config and CSS errors:
+
+```sh
+timeout 7 waybar
 ```
 
 ## Architecture
@@ -35,20 +45,30 @@ The bar is split into three sections defined by `modules-left`, `modules-center`
 - **Custom modules** use the `custom/` prefix (e.g. `custom/firefox`, `custom/power`). These are app launchers or utility buttons configured inline with `format`, `on-click`, and `tooltip` fields.
 
 Key conventions in this config:
-- Icons use Nerd Fonts glyphs (requires a Nerd Font such as DejaVuSansMono Nerd Font).
+- Icons are Font Awesome or Nerd Fonts glyphs (MesloLGS Nerd Font); text is Inter, falling back to Roboto.
 - `on-click` / `on-click-right` execute shell commands directly.
 - `interval: 0` means the module is static (no polling).
 
 ### style.css
 
-Modules are targeted by GTK CSS selectors using `#module-name` (e.g. `#clock`, `#custom-firefox`). The theme uses a dark palette with rounded pill-shaped modules (`border-radius: 999px`) and semi-transparent backgrounds.
+The bar itself is transparent. Four islands float on it: `#workspaces`, `#dock` (the `group/dock` launchers), `.modules-center` (clock) and `.modules-right` (status), plus `#submap` when a submap is active. Only islands have a background, border or shadow; modules inside them are plain text and icons.
 
-When adding a new custom module, you must add both:
-1. The module definition in `config.jsonc`
-2. Its selector to the shared styling rule in `style.css` (the comma-separated `#pulseaudio, #network, ...` block) and optionally an accent color rule.
+- Colours are `@define-color` names at the top of the file. Use those instead of new hex values.
+- Do not set `color` on `*`. It hits the labels inside workspace buttons directly and overrides the button colours.
+- The focused workspace is `.active`; `.visible` is the one shown on the other monitor. `.focused` is Sway-only and never matches here.
+- Font Awesome must come before Meslo in `font-family`. Both define U+E663, which is the Signal logo only in Font Awesome.
+- Blur comes from the `layerrule` lines in `~/.config/hypr/hyprland.conf`. Keep shadow alpha below that file's `ignore_alpha` (0.3), or blur spills outside the islands.
+
+The day name beside the clock is a separate module, `custom/weekday`, because the clock module cannot be styled per day. It gets a class from `.day0` (Sunday, red) to `.day6` (Saturday, violet), coloured in ROYGBIV order.
+
+To add a launcher:
+
+1. Define `custom/<name>` in `config.jsonc`, with `tooltip-format` for its name (`tooltip` is only an on/off switch).
+2. Add it to the `modules` list of `group/dock`.
+3. In `style.css`, add `#custom-<name>` to the launcher dock rule and give it a `:hover` colour.
 
 ## Conventions
 
 - Use JSONC (not plain JSON) so comments remain valid.
 - Icon glyphs come from [Nerd Fonts cheat sheet](https://www.nerdfonts.com/cheat-sheet).
-- The color palette follows a Nord/Tokyo Night aesthetic—match existing colors when adding modules.
+- The palette comes from the wallpaper (`~/Pictures/cat_leaves.png`): dark indigo, lavender, slate and teal, with rose for muted, urgent and offline. `~/.config/mako/config` and the window borders in `hyprland.conf` use the same colours.
