@@ -104,7 +104,6 @@ window#waybar {
 #custom-signal,
 #custom-code,
 #custom-gnome-text-editor,
-#custom-warp-terminal,
 #custom-audacity,
 #custom-obs-studio {
   padding: 0 10px;
@@ -119,7 +118,6 @@ window#waybar {
 #custom-signal:hover            { color: #9697e6; }
 #custom-code:hover              { color: #4aa3d8; }
 #custom-gnome-text-editor:hover { color: @text; }
-#custom-warp-terminal:hover     { color: #b454f5; }
 #custom-audacity:hover          { color: #5dca8e; }
 #custom-obs-studio:hover        { color: @text; }
 

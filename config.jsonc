@@ -22,7 +22,6 @@
       "custom/signal",
       "custom/code",
       "custom/gnome-text-editor",
-      "custom/warp-terminal",
       "custom/audacity",
       "custom/obs-studio"
     ]
@@ -85,7 +84,7 @@
     "on-click-right": "nmcli networking | grep -q enabled && nmcli networking off || nmcli networking on"
   },
 
-  // App launchers https://www.nerdfonts.com/cheat-sheet 
+  // App launchers https://www.nerdfonts.com/cheat-sheet
   "custom/firefox": {
     "format": "",
     "tooltip-format": "Firefox",
@@ -125,13 +124,6 @@
     "format": "",
     "tooltip-format": "Text Editor",
     "on-click": "gnome-text-editor",
-    "interval": 0
-  },
-
-  "custom/warp-terminal": {
-    "format": "",
-    "tooltip-format": "Warp Terminal",
-    "on-click": "warp-terminal",
     "interval": 0
   },
 
